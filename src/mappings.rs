@@ -16,14 +16,21 @@ pub const ENCODER_COUNT: usize = 0;
 #[derive(Debug, Clone)]
 pub enum Kind {
     HSV293V3,
+    Fifine,
 }
 
 pub const MIRABOX_VID: u16 = 0x6603;
 pub const HSV293V3_PID: u16 = 0x1006;
 
-pub const HSV293V3_QUERY: DeviceQuery = DeviceQuery::new(65440, 1, MIRABOX_VID, HSV293V3_PID);
+// FIFINE AmpliGame D6 Stream Controller Deck ("HOTSPOTEKUSB HID DEMO"):
+// same 3x5 layout and key numbering as the 293 V3
+pub const FIFINE_VID: u16 = 0x3142;
+pub const FIFINE_PID: u16 = 0x0060;
 
-pub const QUERIES: [DeviceQuery; 1] = [HSV293V3_QUERY];
+pub const HSV293V3_QUERY: DeviceQuery = DeviceQuery::new(65440, 1, MIRABOX_VID, HSV293V3_PID);
+pub const FIFINE_QUERY: DeviceQuery = DeviceQuery::new(65440, 1, FIFINE_VID, FIFINE_PID);
+
+pub const QUERIES: [DeviceQuery; 2] = [HSV293V3_QUERY, FIFINE_QUERY];
 
 /// Every key on this device has the same 112x112 screen, so the format never varies.
 ///
@@ -47,6 +54,11 @@ impl Kind {
                 _ => None,
             },
 
+            FIFINE_VID => match pid {
+                FIFINE_PID => Some(Kind::Fifine),
+                _ => None,
+            },
+
             _ => None,
         }
     }
@@ -55,6 +67,7 @@ impl Kind {
     pub fn protocol_version(&self) -> usize {
         match self {
             Self::HSV293V3 => 3,
+            Self::Fifine => 3,
         }
     }
 
@@ -63,12 +76,13 @@ impl Kind {
     pub fn human_name(&self) -> String {
         match &self {
             Self::HSV293V3 => "Mirabox 293 V3",
+            Self::Fifine => "Fifine Stream Controller",
         }
         .to_string()
     }
 
     /// Only "v1" devices need a suffix to disambiguate their shared serial number.
-    /// This plugin supports a single "v3" device, so this is never called.
+    /// This plugin supports only "v3" devices, so this is never called.
     pub fn id_suffix(&self) -> String {
         unreachable!()
     }

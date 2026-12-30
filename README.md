@@ -1,7 +1,8 @@
 # OpenDeck Mirabox 293 V3 Plugin
 
 An unofficial [OpenDeck](https://github.com/nekename/OpenDeck) device support plugin for
-the **MiraBox Stream Dock 293 V3** (USB `6603:1006`).
+the **MiraBox Stream Dock 293 V3** (USB `6603:1006`) or the
+**FIFINE AmpliGame D6 Stream Controller Deck** (USB `3142:0060`).
 
 This device is closely related to the Ajazz AKP153 / Mirabox HSV293S family, but it is
 not compatible with the plugin that serves them. It reports an unlisted product ID, has a
@@ -11,24 +12,24 @@ of that.
 
 ## Is this the right plugin for my device?
 
-Only if your device reports **`6603:1006`**. Other members of the family — including other
-293-series revisions — are supported by
+This plugin supports the usb vendors **`6603:1006`** and **`3142:0060`**. Other members of
+the family — including other 293-series revisions — are supported by
 [opendeck-akp153](https://github.com/4ndv/opendeck-akp153), which covers `6603:1014`,
 `6603:1005` and fifteen other devices. Check yours first:
 
 **Windows** (PowerShell):
 
 ```powershell
-Get-PnpDevice -PresentOnly | Where-Object { $_.InstanceId -like "*VID_6603*" } | Select-Object FriendlyName, InstanceId
+Get-PnpDevice -PresentOnly | Where-Object { $_.InstanceId -match "VID_(6603|3142)" } | Select-Object FriendlyName, InstanceId
 ```
 
 **Linux:**
 
 ```bash
-lsusb | grep -i 6603
+lsusb | grep -iE ' (6603|3142):'
 ```
 
-If you see a different product ID, use the upstream plugin. If you see `1006`, read on.
+If you see a different product ID, use the upstream plugin.
 
 ## Requirements
 
